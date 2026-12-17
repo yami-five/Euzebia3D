@@ -9,7 +9,7 @@ if(DEFINED EUZEBIA3D_PLATFORM)
 endif()
 
 if(NOT DEFINED EUZEBIA3D_PICO_DISPLAY)
-    set(EUZEBIA3D_PICO_DISPLAY "ST7789")
+    set(EUZEBIA3D_PICO_DISPLAY "DVI")
 endif()
 string(TOUPPER "${EUZEBIA3D_PICO_DISPLAY}" EUZEBIA3D_PICO_DISPLAY_NORMALIZED)
 
@@ -54,9 +54,20 @@ if(EUZEBIA3D_PLATFORM_WINDOWS)
     target_compile_definitions(Euzebia3D_PlatformDefs INTERFACE EUZEBIA3D_PLATFORM_WINDOWS=1)
 else()
     target_compile_definitions(Euzebia3D_PlatformDefs INTERFACE EUZEBIA3D_PLATFORM_PICO=1)
-endif()
-if(EUZEBIA3D_USE_PSRAM)
-    target_compile_definitions(Euzebia3D_PlatformDefs INTERFACE EUZEBIA3D_USE_PSRAM=1)
+    if(EUZEBIA3D_PICO_DISPLAY_NORMALIZED STREQUAL "ST7789")
+        target_compile_definitions(Euzebia3D_PlatformDefs INTERFACE EUZEBIA3D_PICO_DISPLAY_ST7789=1)
+    elseif(EUZEBIA3D_PICO_DISPLAY_NORMALIZED STREQUAL "DVI")
+        target_compile_definitions(
+            Euzebia3D_PlatformDefs
+            INTERFACE
+            EUZEBIA3D_PICO_DISPLAY_DVI=1
+            PICO_AUTO_DETECT_PSRAM=1
+        )
+    else()
+        message(FATAL_ERROR
+            "Unsupported EUZEBIA3D_PICO_DISPLAY='${EUZEBIA3D_PICO_DISPLAY}'"
+        )
+    endif()
 endif()
 if(EUZEBIA3D_DEBUG_STAGE_ENABLED)
     target_compile_definitions(Euzebia3D_PlatformDefs INTERFACE EUZEBIA3D_DEBUG_STAGE_ENABLED=1)
@@ -79,11 +90,11 @@ if(NOT EUZEBIA3D_PLATFORM_WINDOWS)
         pico_audio
         pico_audio_i2s
     )
-    if(EUZEBIA3D_USE_PSRAM)
+    if(EUZEBIA3D_PICO_DISPLAY_NORMALIZED STREQUAL "DVI")
         target_link_libraries(
             Euzebia3D_PicoDeps
             INTERFACE
-            hardware_flash
+            hardware_psram
             hardware_xip_cache
         )
     endif()
@@ -154,7 +165,7 @@ elseif(EUZEBIA3D_PICO_DISPLAY_NORMALIZED STREQUAL "ST7789")
     )
 elseif(EUZEBIA3D_PICO_DISPLAY_NORMALIZED STREQUAL "DVI")
     set(EUZEBIA3D_DVI_DISPLAY_SOURCE
-        ${CMAKE_CURRENT_SOURCE_DIR}/display/dvi/dvi.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/display/dvi_breakout/dvi_breakout.c
     )
     if(NOT EXISTS "${EUZEBIA3D_DVI_DISPLAY_SOURCE}")
         message(FATAL_ERROR
@@ -395,11 +406,6 @@ if(EUZEBIA3D_TEXTURE_CACHE_FROM_FLASH)
     target_compile_definitions(Euzebia3D_Renderer PRIVATE EUZEBIA3D_TEXTURE_CACHE_FROM_FLASH=1)
 else()
     target_compile_definitions(Euzebia3D_Renderer PRIVATE EUZEBIA3D_TEXTURE_CACHE_FROM_FLASH=0)
-endif()
-if(EUZEBIA3D_TEXTURE_CACHE_FROM_PSRAM)
-    target_compile_definitions(Euzebia3D_Renderer PRIVATE EUZEBIA3D_TEXTURE_CACHE_FROM_PSRAM=1)
-else()
-    target_compile_definitions(Euzebia3D_Renderer PRIVATE EUZEBIA3D_TEXTURE_CACHE_FROM_PSRAM=0)
 endif()
 if(EUZEBIA3D_RENDERER_SHADING_ENABLED)
     target_compile_definitions(Euzebia3D_Renderer PRIVATE EUZEBIA3D_RENDERER_SHADING_ENABLED=1)

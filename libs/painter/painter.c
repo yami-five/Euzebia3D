@@ -35,7 +35,7 @@
 #define FONT_TRANSPARENT_COLOR 63519u
 #define FONT_GLYPH_END_COLOR 0u
 static const e3d_IStorage *_storage = NULL;
-static uint16_t buffer[BUFFER_SIZE_HALF];
+static _Alignas(uint32_t) uint16_t buffer[BUFFER_SIZE_HALF];
 
 #if EUZEBIA3D_DEBUG_STAGE_ENABLED
 volatile uint32_t painter_debug_stage = 0;

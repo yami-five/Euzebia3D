@@ -116,9 +116,7 @@ static uint8_t textureCacheNextSlot = 0;
 static inline uint8_t texture_cache_source_enabled(e3d_TextureSource source) {
   if (source == TEXTURE_SOURCE_FLASH)
     return (uint8_t)(EUZEBIA3D_TEXTURE_CACHE_FROM_FLASH ? 1 : 0);
-  if (source == TEXTURE_SOURCE_PSRAM)
-    return (uint8_t)(EUZEBIA3D_TEXTURE_CACHE_FROM_PSRAM ? 1 : 0);
-#if (EUZEBIA3D_TEXTURE_CACHE_FROM_FLASH || EUZEBIA3D_TEXTURE_CACHE_FROM_PSRAM)
+#if EUZEBIA3D_TEXTURE_CACHE_FROM_FLASH
   return 1;
 #else
   return 0;

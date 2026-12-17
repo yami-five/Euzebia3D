@@ -222,9 +222,10 @@ int main(void)
 
 #if defined(EUZEBIA3D_PLATFORM_PICO)
 static void core1_main(void) {
+  engine_ctx.display->start_scanout();
   e3d_Audio_PlayWavFile(&engine_ctx, "test.wav");
 
   while (true)
-    tight_loop_contents();
+    __wfi();
 }
 #endif

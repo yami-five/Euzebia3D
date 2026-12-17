@@ -9,7 +9,7 @@ if ([string]::IsNullOrWhiteSpace($Platform)) {
     Write-Host "Wybierz platforme docelowa i typ ekranu:"
     Write-Host "  1. Windows"
     Write-Host "  2. Raspberry Pi Pico 2 - ST7789"
-    Write-Host "  3. Raspberry Pi Pico 2 - DVI"
+    Write-Host "  3. Raspberry Pi Pico 2 - DVI (wymaga PSRAM)"
     $selection = Read-Host "Wariant [1/2/3]"
 
     $Platform = switch ($selection.Trim()) {
@@ -32,7 +32,7 @@ $target = switch ($Platform) {
         @{
             CMakePlatform = "PICO"
             PicoDisplay = "DVI"
-            Label = "Raspberry Pi Pico 2 - DVI"
+            Label = "Raspberry Pi Pico 2 - DVI + PSRAM"
         }
     }
     default {
@@ -83,8 +83,11 @@ option(DEBUG_MODE "Show metrics on the display" ON)
 
 $pico = @'
 
-option(EUZEBIA3D_USE_PSRAM "Enable optional PSRAM-backed const asset copies" ON)
-option(EUZEBIA3D_TEXTURE_CACHE_FROM_PSRAM "Allow renderer texture cache for textures stored in PSRAM/XIP" ON)
+# DVI scanout always uses a framebuffer in PSRAM.  Selecting DVI therefore
+# also enables PSRAM discovery; there is no separate Euzebia3D PSRAM option.
+if(EUZEBIA3D_PICO_DISPLAY_NORMALIZED STREQUAL "DVI")
+    set(PICO_AUTO_DETECT_PSRAM ON CACHE BOOL "Auto-detect PSRAM required by DVI" FORCE)
+endif()
 
 # Raspberry Pi Pico VS Code extension settings.
 if(WIN32)
@@ -214,4 +217,7 @@ $content = ($common.TrimEnd() + $platformStart + $pico + $platformMiddle + $wind
 [System.IO.File]::WriteAllText($cmakeListsPath, $content, [System.Text.UTF8Encoding]::new($false))
 
 Write-Host "Aktywny wariant: $($target.Label)"
+if ($target.PicoDisplay -eq "DVI") {
+    Write-Host "PSRAM: wymagany; automatyczne wykrywanie zostanie wlaczone przez CMake"
+}
 Write-Host "Wygenerowano: $cmakeListsPath"

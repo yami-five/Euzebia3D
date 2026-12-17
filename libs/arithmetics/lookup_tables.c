@@ -8763,41 +8763,14 @@ const int16_t atan_table[20164] = {
     3465,   3432,   3400,   3369,   3337,   3307,   3276,   3246,   3217,
 };
 
-static const int16_t *sin_table_source = sin_table;
-static const int16_t *cos_table_source = cos_table;
-static const int16_t *atan_table_source = atan_table;
-
-void set_lookup_table_sources(const int16_t *sin_source,
-                              const int16_t *cos_source,
-                              const int16_t *atan_source) {
-  if (sin_source != NULL)
-    sin_table_source = sin_source;
-  if (cos_source != NULL)
-    cos_table_source = cos_source;
-  if (atan_source != NULL)
-    atan_table_source = atan_source;
-}
-
-void reset_lookup_table_sources(void) {
-  sin_table_source = sin_table;
-  cos_table_source = cos_table;
-  atan_table_source = atan_table;
-}
-
 const int16_t get_sin(uint16_t index) {
-  return (int16_t)sin_table_source[index];
+  return sin_table[index];
 }
 
 const int16_t get_cos(uint16_t index) {
-  return (int16_t)cos_table_source[index];
+  return cos_table[index];
 }
 
 const int16_t get_atan(uint16_t index) {
-  return (int16_t)atan_table_source[index];
+  return atan_table[index];
 }
-
-const int16_t *get_sin_source(void) { return sin_table_source; }
-
-const int16_t *get_cos_source(void) { return cos_table_source; }
-
-const int16_t *get_atan_source(void) { return atan_table_source; }

@@ -36,13 +36,16 @@ endif()
 string(TOUPPER "${EUZEBIA3D_PLATFORM}" EUZEBIA3D_PLATFORM_NORMALIZED)
 
 if(NOT DEFINED EUZEBIA3D_PICO_DISPLAY)
-    set(EUZEBIA3D_PICO_DISPLAY "ST7789")
+    set(EUZEBIA3D_PICO_DISPLAY "DVI")
 endif()
 string(TOUPPER "${EUZEBIA3D_PICO_DISPLAY}" EUZEBIA3D_PICO_DISPLAY_NORMALIZED)
 
 if(EUZEBIA3D_PLATFORM_NORMALIZED STREQUAL "PICO")
-option(EUZEBIA3D_USE_PSRAM "Enable optional PSRAM-backed const asset copies" ON)
-option(EUZEBIA3D_TEXTURE_CACHE_FROM_PSRAM "Allow renderer texture cache for textures stored in PSRAM/XIP" ON)
+# DVI scanout always uses a framebuffer in PSRAM.  Selecting DVI therefore
+# also enables PSRAM discovery; there is no separate Euzebia3D PSRAM option.
+if(EUZEBIA3D_PICO_DISPLAY_NORMALIZED STREQUAL "DVI")
+    set(PICO_AUTO_DETECT_PSRAM ON CACHE BOOL "Auto-detect PSRAM required by DVI" FORCE)
+endif()
 
 # Raspberry Pi Pico VS Code extension settings.
 if(WIN32)

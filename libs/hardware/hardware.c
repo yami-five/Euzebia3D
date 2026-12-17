@@ -7,12 +7,16 @@
 #include "hardware/dma.h"
 #include "pico/audio_i2s.h"
 
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
 static uint32_t slice_num;
 static uint32_t lcd_spi_baudrate_hz;
+#endif
 static spin_lock_t *spi_spinlock;
 
 #define SAMPLES_PER_BUFFER 256
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
 #define LCD_SPI_REQUESTED_BAUDRATE_HZ (100000u * 1000u)
+#endif
 #define SD_SPI_INITIAL_BAUDRATE_HZ (400u * 1000u)
 #endif
 
@@ -28,8 +32,9 @@ static void init_hardware(void) {
 
   // SPI config
   uint32_t actual_sd_spi_baud = spi_init(spi0, SD_SPI_INITIAL_BAUDRATE_HZ);
-  lcd_spi_baudrate_hz = spi_init(spi1, LCD_SPI_REQUESTED_BAUDRATE_HZ);
   spi_set_format(spi0, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
+  lcd_spi_baudrate_hz = spi_init(spi1, LCD_SPI_REQUESTED_BAUDRATE_HZ);
   spi_set_format(spi1, 8, SPI_CPOL_0, SPI_CPHA_0, SPI_MSB_FIRST);
   printf("LCD spi1 requested: %lu Hz, actual: %lu Hz; SD spi0 requested: %lu "
          "Hz, actual: %lu Hz\n",
@@ -40,11 +45,17 @@ static void init_hardware(void) {
   gpio_set_function(LCD_CLK_PIN, GPIO_FUNC_SPI);
   gpio_set_function(LCD_MOSI_PIN, GPIO_FUNC_SPI);
   gpio_set_function(LCD_MISO_PIN, GPIO_FUNC_SPI);
+#else
+  printf("SD spi0 requested: %lu Hz, actual: %lu Hz\n",
+         (unsigned long)SD_SPI_INITIAL_BAUDRATE_HZ,
+         (unsigned long)actual_sd_spi_baud);
+#endif
   gpio_set_function(SD_CLK_PIN, GPIO_FUNC_SPI);
   gpio_set_function(SD_MOSI_PIN, GPIO_FUNC_SPI);
   gpio_set_function(SD_MISO_PIN, GPIO_FUNC_SPI);
   gpio_pull_up(SD_MISO_PIN);
 
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
   // PWM config
   gpio_set_function(LCD_BL_PIN, GPIO_FUNC_PWM);
   slice_num = pwm_gpio_to_slice_num(LCD_BL_PIN);
@@ -59,11 +70,13 @@ static void init_hardware(void) {
   gpio_set_function(LCD_SCL_PIN, GPIO_FUNC_I2C);
   gpio_pull_up(LCD_SDA_PIN);
   gpio_pull_up(LCD_SCL_PIN);
+#endif
 
   // GPIO config
   gpio_init(LED_PIN);
   gpio_set_dir(LED_PIN, GPIO_OUT);
 
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
   gpio_init(LCD_RST_PIN);
   gpio_set_dir(LCD_RST_PIN, GPIO_OUT);
   gpio_init(LCD_DC_PIN);
@@ -76,17 +89,17 @@ static void init_hardware(void) {
   gpio_set_dir(TP_CS_PIN, GPIO_OUT);
   gpio_init(TP_IRQ_PIN);
   gpio_set_dir(TP_IRQ_PIN, GPIO_IN);
+#endif
   gpio_init(SD_CS_PIN);
   gpio_set_dir(SD_CS_PIN, GPIO_OUT);
-  gpio_init(ONBOARD_SD_CS_PIN);
-  gpio_set_dir(ONBOARD_SD_CS_PIN, GPIO_OUT);
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
   gpio_set_pulls(TP_IRQ_PIN, true, false);
 
   gpio_put(TP_CS_PIN, 1);
   gpio_put(LCD_CS_PIN, 1);
   gpio_put(LCD_BL_PIN, 1);
+#endif
   gpio_put(SD_CS_PIN, 1);
-  gpio_put(ONBOARD_SD_CS_PIN, 1);
 
   spi_spinlock = spin_lock_init(spin_lock_claim_unused(true));
 #endif
@@ -146,7 +159,7 @@ static void write(uint32_t pin, uint8_t value) {
 }
 
 static void lcd_spi_write_byte(uint8_t value) {
-#if defined(EUZEBIA3D_PLATFORM_WINDOWS)
+#if defined(EUZEBIA3D_PLATFORM_WINDOWS) || defined(EUZEBIA3D_PICO_DISPLAY_DVI)
   (void)value;
 #else
   spi_write_blocking(spi1, &value, 1);
@@ -181,7 +194,7 @@ static void delay_ms(uint32_t ms) {
 }
 
 static void set_pwm(uint8_t value) {
-#if defined(EUZEBIA3D_PLATFORM_WINDOWS)
+#if defined(EUZEBIA3D_PLATFORM_WINDOWS) || defined(EUZEBIA3D_PICO_DISPLAY_DVI)
   (void)value;
 #else
   if (value <= 100)
@@ -190,7 +203,7 @@ static void set_pwm(uint8_t value) {
 }
 
 static spi_inst_t *get_lcd_spi_port(void) {
-#if defined(EUZEBIA3D_PLATFORM_WINDOWS)
+#if defined(EUZEBIA3D_PLATFORM_WINDOWS) || defined(EUZEBIA3D_PICO_DISPLAY_DVI)
   return NULL;
 #else
   return spi1;
@@ -214,7 +227,7 @@ static spin_lock_t *get_spinlock(void) {
 }
 
 static uint32_t get_lcd_spi_baudrate_hz(void) {
-#if defined(EUZEBIA3D_PLATFORM_WINDOWS)
+#if defined(EUZEBIA3D_PLATFORM_WINDOWS) || defined(EUZEBIA3D_PICO_DISPLAY_DVI)
   return 0u;
 #else
   return lcd_spi_baudrate_hz;
@@ -222,13 +235,13 @@ static uint32_t get_lcd_spi_baudrate_hz(void) {
 }
 
 static void set_lcd_cs_pin_high(void) {
-#if !defined(EUZEBIA3D_PLATFORM_WINDOWS)
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
   gpio_put(LCD_CS_PIN, 1);
 #endif
 }
 
 static void set_lcd_cs_pin_low(void) {
-#if !defined(EUZEBIA3D_PLATFORM_WINDOWS)
+#if defined(EUZEBIA3D_PICO_DISPLAY_ST7789)
   gpio_put(LCD_CS_PIN, 0);
 #endif
 }

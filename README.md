@@ -265,6 +265,8 @@ Output target: `Euzebia3D.elf` (plus additional Pico outputs, including UF2).
 
 Notes:
 - `PICO_BOARD` is set to `pico2` in `CMakeLists.txt`.
+- Selecting the Pico DVI backend also enables PSRAM auto-detection. DVI requires
+  at least 153600 bytes of PSRAM for its RGB565 scanout framebuffer.
 - `pico_vscode.cmake` is auto-included when present at `~/.pico-sdk/cmake/pico-vscode.cmake`.
 
 ## Practical Notes

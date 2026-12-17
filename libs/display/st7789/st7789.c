@@ -4,7 +4,6 @@
 #include "hardware/dma.h"
 #include "hardware/spi.h"
 #include <stddef.h>
-#include "../../storage/pins.h"
 
 #define WIDTH_DOUBLED 640
 #define HEIGHT_DOUBLED 480
@@ -192,6 +191,8 @@ void display_init(const e3d_IHardware *hardware) {
   init_dma();
   _hardware->write(LCD_CS_PIN, 0);
 }
+
+void display_start_scanout(void) {}
 
 bool display_present_framebuffer(const uint16_t *framebuffer,
                                  volatile uint32_t *debug_stage,

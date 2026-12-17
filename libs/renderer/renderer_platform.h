@@ -6,8 +6,7 @@
 
 typedef enum {
   TEXTURE_SOURCE_UNKNOWN = 0,
-  TEXTURE_SOURCE_FLASH = 1,
-  TEXTURE_SOURCE_PSRAM = 2
+  TEXTURE_SOURCE_FLASH = 1
 } e3d_TextureSource;
 
 void renderer_platform_init(const e3d_IHardware *hardware);

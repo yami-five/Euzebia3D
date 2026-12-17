@@ -240,9 +240,8 @@ unsigned char SD_Initialize(const e3d_IHardware *hardware) {
     SD_InitOCR[i] = 0xff;
   }
 
-  // The reader on the display board shares SPI0 with the external reader.
+  // Keep the reader deselected while sending the startup clocks.
   _hardware->write(SD_CS_PIN, 1);
-  _hardware->write(ONBOARD_SD_CS_PIN, 1);
   SD_SPI_SpeedLow();
   _hardware->delay_ms(SD_POWER_UP_DELAY_MS);
   for (i = 0; i < 20; i++)

@@ -33,8 +33,6 @@ renderer_platform_detect_texture_source(const uint16_t *texture) {
   uint32_t region = (uint32_t)(address & 0xff000000u);
   if (region == 0x10000000u)
     return TEXTURE_SOURCE_FLASH;
-  if (region == 0x11000000u)
-    return TEXTURE_SOURCE_PSRAM;
   return TEXTURE_SOURCE_UNKNOWN;
 }
 
